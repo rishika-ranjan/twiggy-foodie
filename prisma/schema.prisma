@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String              @id @default(uuid())
+  email         String              @unique
+  passwordHash  String?
+  apiToken      String              @unique
+  address       String              @default("City Center")
+  city          String              @default("Bengaluru")
+  lat           Float               @default(12.9716)
+  lng           Float               @default(77.5946)
+  diet          String              @default("veg")
+  allergens     String[]            @default([])
+  defaultBudget Int                 @default(500)
+  cartItems     CartItem[]
+  orders        Order[]
+  confirmations OrderConfirmation[]
+  createdAt     DateTime            @default(now())
+}
+
+model Restaurant {
+  id          String  @id
+  name        String
+  city        String
+  cuisine     String
+  description String
+  lat         Float
+  lng         Float
+  rating      Float
+  openHours   String
+  isOpen      Boolean @default(true)
+  priceBand   Int
+  dishes      Dish[]
+}
+
+model Dish {
+  id           String     @id
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  name         String
+  vegType      String
+  jainFriendly Boolean    @default(false)
+  spiceLevel   Int
+  allergens    String[]   @default([])
+  price        Float
+  prepMinutes  Int
+  rating       Float
+  cartItems    CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dishId    String
+  dish      Dish     @relation(fields: [dishId], references: [id])
+  quantity  Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, dishId])
+}
+
+model OrderConfirmation {
+  id          String   @id
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totalAmount Float
+  itemsJson   String
+  expiresAt   DateTime
+  used        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Order {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId   String
+  restaurantName String
+  status         String   @default("PLACED")
+  totalAmount    Float
+  itemsJson      String
+  createdAt      DateTime @default(now())
+}
