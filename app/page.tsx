@@ -153,3 +153,66 @@ export default function TwiggyGeniePage() {
             <div ref={endRef} />
           </div>
           <div className="px-4 py-2 border-t border-slate-800 flex gap-2 overflow-x-auto text-xs">
+            {['Order something spicy under ₹300 in 30 mins', 'Show Jain lunch options', 'Make it two', 'Yes, place the order'].map((c) => (
+              <button key={c} type="button" onClick={() => sendMessage(c)} disabled={isStreaming} className="shrink-0 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700">{c}</button>
+            ))}
+          </div>
+          <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="p-3 border-t border-slate-800 bg-slate-950 flex gap-2">
+            <button type="button" onClick={toggleVoice} className={`p-2.5 rounded-xl border ${isListening ? 'border-red-500 text-red-400' : 'bg-slate-800 border-slate-700'}`}>🎙️</button>
+            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask Genie to order food..." className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm" />
+            <button type="submit" disabled={isStreaming || !input.trim()} className="px-5 py-2 rounded-xl bg-orange-500 font-semibold text-sm text-white">Send</button>
+          </form>
+        </section>
+        <aside className="space-y-4 overflow-y-auto h-[calc(100vh-6rem)]">
+          {profile && (
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+              <h2 className="font-bold uppercase text-slate-400">Guardrail Profile</h2>
+              <div className="grid grid-cols-2 gap-2">
+                <select value={profile.city} onChange={(e) => updateProfile({ city: e.target.value })} className="bg-slate-800 border border-slate-700 rounded-lg p-1.5">
+                  {['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'].map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+                <select value={profile.diet} onChange={(e) => updateProfile({ diet: e.target.value })} className="bg-slate-800 border border-slate-700 rounded-lg p-1.5">
+                  <option value="veg">Veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-Veg</option>
+                </select>
+              </div>
+              <p className="text-slate-400">Blocked allergens: {profile.allergens.join(', ') || 'None'}</p>
+            </div>
+          )}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+            <div className="flex justify-between font-bold text-slate-400"><span>LIVE CART</span><span className="text-orange-400">{cart?.restaurant?.name}</span></div>
+            {!cart || cart.items.length === 0 ? <p className="text-slate-500 py-3 text-center">Cart is empty</p> : (
+              <>
+                {cart.items.map((it) => <div key={it.dish_id} className="flex justify-between py-1 border-b border-slate-800"><span>{it.name} x{it.quantity}</span><span>₹{it.subtotal}</span></div>)}
+                <div className="flex justify-between font-bold text-sm pt-2"><span>Total</span><span className="text-emerald-400">₹{cart.total_amount}</span></div>
+              </>
+            )}
+          </div>
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+            <h2 className="font-bold uppercase text-slate-400">Live Order Tracker</h2>
+            {orders.length === 0 ? <p className="text-slate-500 py-2 text-center">No orders yet</p> : orders.slice(0, 3).map((o) => (
+              <div key={o.order_id} className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                <div className="flex justify-between font-semibold"><span>{o.restaurant}</span><span className="text-orange-400">₹{o.total_amount}</span></div>
+                <div className="flex justify-between"><span className="text-emerald-300 font-mono">{o.status}</span><span className="text-slate-500">#{o.order_id.slice(0, 8)}</span></div>
+                <div className="grid grid-cols-5 gap-1">{STEPS.map((s, i) => <div key={s} className={`h-1.5 rounded ${i <= STEPS.indexOf(o.status) ? 'bg-orange-500' : 'bg-slate-800'}`} />)}</div>
+              </div>
+            ))}
+          </div>
+        </aside>
+      </main>
+      {showAuth && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4">
+          <form onSubmit={submitAuth} className="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm space-y-3 text-sm">
+            <div className="flex justify-between font-bold"><span>{authMode === 'login' ? 'Sign In' : 'Sign Up'}</span><button type="button" onClick={() => setShowAuth(false)}>X</button></div>
+            <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2" />
+            <input type="password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2" />
+            <button type="submit" className="w-full py-2 rounded-lg bg-orange-500 font-semibold text-white">{authMode === 'login' ? 'Sign In' : 'Create Account'}</button>
+            <div className="flex justify-between text-xs text-slate-400">
+              <button type="button" onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')} className="underline">{authMode === 'login' ? 'Sign up' : 'Log in'}</button>
+              <button type="button" onClick={() => { setToken('twg_demo_token_2026'); setShowAuth(false); }} className="text-orange-400 underline">Demo User</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
