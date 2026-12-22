@@ -51,7 +51,7 @@ export default function TwiggyGeniePage() {
       id: 'welcome',
       role: 'assistant',
       content:
-        'Hi! I am **Genie**, your Twiggy AI food assistant. Tell me what you are craving (e.g., *"Order something spicy under ₹300 that arrives in 30 mins, no peanuts"*), or tap the mic to order by voice!',
+        'Hi! I am Genie, your Twiggy AI food assistant. Tell me what you are craving (e.g., "Order something spicy under ₹300 that arrives in 30 mins, no peanuts"), or tap the mic to order by voice!',
     },
   ]);
   const [input, setInput] = useState('');
@@ -212,7 +212,7 @@ export default function TwiggyGeniePage() {
               })
             );
           } else if (event.type === 'error') {
-            fullText += `\n\n⚠️ ${event.error}`;
+            fullText += `\n\nError: ${event.error}`;
             setMessages((prev) =>
               prev.map((m) => (m.id === assistantId ? { ...m, content: fullText } : m))
             );
@@ -256,27 +256,30 @@ export default function TwiggyGeniePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+    <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+      <header className="border-b border-slate-800 bg-slate-900 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="text-2xl">🍛</span>
           <div>
-            <h1 className="font-bold text-lg text-orange-400 leading-tight">Twiggy Genie</h1>
+            <h1 className="font-bold text-lg text-orange-400">Twiggy Genie</h1>
             <p className="text-xs text-slate-400">MCP-Native Food Ordering Agent</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <button
+            type="button"
             onClick={() => setHinglishMode(!hinglishMode)}
-            className={`px-3 py-1.5 rounded-full font-medium border transition ${
-              hinglishMode
-                ? 'bg-orange-500/20 border-orange-500 text-orange-300'
-                : 'bg-slate-800 border-slate-700 text-slate-300'
-            }`}
+            className="px-3 py-1.5 rounded-full font-medium border bg-slate-800 border-slate-700 text-orange-300"
           >
-            🇮🇳 Hinglish: {hinglishMode ? 'ON' : 'OFF'}
+            Hinglish: {hinglishMode ? 'ON' : 'OFF'}
           </button>
 
           <button
+            type="button"
             onClick={() => setVoiceOutput(!voiceOutput)}
+            className="px-3 py-1.5 rounded-full font-medium border bg-slate-800 border-slate-700 text-emerald-300"
+          >
+            Voice Reply: {voiceOutput ? 'ON' : 'OFF'}
+          </button>
+
