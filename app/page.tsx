@@ -99,7 +99,6 @@ export default function TwiggyGeniePage() {
     }
   }, [token, fetchUserData]);
 
-  // G3: Live order tracking poll
   useEffect(() => {
     const hasActive = orders.some((o) => !['DELIVERED', 'CANCELLED'].includes(o.status));
     if (!hasActive || !token) return;
@@ -119,7 +118,6 @@ export default function TwiggyGeniePage() {
     window.speechSynthesis.speak(utterance);
   };
 
-  // Bonus: Voice Ordering (Speech-to-Text)
   const toggleVoiceInput = () => {
     if (typeof window === 'undefined') return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -259,7 +257,6 @@ export default function TwiggyGeniePage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Top Navbar */}
       <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="text-2xl">🍛</span>
@@ -269,7 +266,6 @@ export default function TwiggyGeniePage() {
           </div>
         </div>
 
-        {/* Bonus Controls & Auth */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <button
             onClick={() => setHinglishMode(!hinglishMode)}
@@ -282,3 +278,5 @@ export default function TwiggyGeniePage() {
             🇮🇳 Hinglish: {hinglishMode ? 'ON' : 'OFF'}
           </button>
 
+          <button
+            onClick={() => setVoiceOutput(!voiceOutput)}
