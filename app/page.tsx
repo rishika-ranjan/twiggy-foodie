@@ -1,69 +1,284 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+
+interface ToolTrace {
+  toolName: string;
+  args: unknown;
+  result?: unknown;
 }
+
+interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  tools?: ToolTrace[];
+}
+
+interface CartData {
+  restaurant: { id: string; name: string; is_open: boolean } | null;
+  items: { dish_id: string; name: string; quantity: number; unit_price: number; subtotal: number }[];
+  total_amount: number;
+  user_budget: number;
+  within_budget: boolean;
+}
+
+interface OrderData {
+  order_id: string;
+  restaurant: string;
+  status: string;
+  total_amount: number;
+  items: { name: string; quantity: number }[];
+}
+
+interface UserProfile {
+  email: string;
+  apiToken: string;
+  city: string;
+  address: string;
+  diet: string;
+  allergens: string[];
+  defaultBudget: number;
+}
+
+const ORDER_STEPS = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
+
+export default function TwiggyGeniePage() {
+  const [token, setToken] = useState<string>('twg_demo_token_2026');
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: 'welcome',
+      role: 'assistant',
+      content:
+        'Hi! I am **Genie**, your Twiggy AI food assistant. Tell me what you are craving (e.g., *"Order something spicy under ₹300 that arrives in 30 mins, no peanuts"*), or tap the mic to order by voice!',
+    },
+  ]);
+  const [input, setInput] = useState('');
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [cart, setCart] = useState<CartData | null>(null);
+  const [orders, setOrders] = useState<OrderData[]>([]);
+  const [hinglishMode, setHinglishMode] = useState(false);
+  const [voiceOutput, setVoiceOutput] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [copiedToken, setCopiedToken] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  const fetchUserData = useCallback(async (activeToken: string) => {
+    try {
+      const headers = { Authorization: `Bearer ${activeToken}` };
+      const [profRes, cartRes, ordRes] = await Promise.all([
+        fetch('/api/profile', { headers }),
+        fetch('/api/cart', { headers }),
+        fetch('/api/orders', { headers }),
+      ]);
+      if (profRes.ok) setProfile(await profRes.json());
+      if (cartRes.ok) setCart(await cartRes.json());
+      if (ordRes.ok) {
+        const data = await ordRes.json();
+        setOrders(data.orders || []);
+      }
+    } catch {
+      // ignore transient network errors
+    }
+  }, []);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('twiggy_token');
+    if (saved) setToken(saved);
+  }, []);
+
+  useEffect(() => {
+    if (token) {
+      localStorage.setItem('twiggy_token', token);
+      fetchUserData(token);
+    }
+  }, [token, fetchUserData]);
+
+  // G3: Live order tracking poll
+  useEffect(() => {
+    const hasActive = orders.some((o) => !['DELIVERED', 'CANCELLED'].includes(o.status));
+    if (!hasActive || !token) return;
+    const interval = setInterval(() => fetchUserData(token), 5000);
+    return () => clearInterval(interval);
+  }, [orders, token, fetchUserData]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  const speakText = (text: string) => {
+    if (!voiceOutput || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ''));
+    utterance.lang = hinglishMode ? 'hi-IN' : 'en-IN';
+    window.speechSynthesis.speak(utterance);
+  };
+
+  // Bonus: Voice Ordering (Speech-to-Text)
+  const toggleVoiceInput = () => {
+    if (typeof window === 'undefined') return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      alert('Speech recognition is not supported in this browser. Try Chrome or Edge.');
+      return;
+    }
+    const recognition = new SpeechRec();
+    recognition.lang = hinglishMode ? 'hi-IN' : 'en-IN';
+    recognition.interimResults = false;
+    recognition.onstart = () => setIsListening(true);
+    recognition.onend = () => setIsListening(false);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      setInput(transcript);
+    };
+    recognition.start();
+  };
+
+  const sendMessage = async (textToSend?: string) => {
+    const trimmed = (textToSend ?? input).trim();
+    if (!trimmed || isStreaming) return;
+
+    const userMsg: ChatMessage = { id: crypto.randomUUID(), role: 'user', content: trimmed };
+    const assistantId = crypto.randomUUID();
+    const nextHistory = [...messages, userMsg];
+
+    setMessages([...nextHistory, { id: assistantId, role: 'assistant', content: '', tools: [] }]);
+    setInput('');
+    setIsStreaming(true);
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          hinglishMode,
+          messages: nextHistory
+            .filter((m) => m.id !== 'welcome')
+            .map((m) => ({ role: m.role, content: m.content })),
+        }),
+      });
+
+      if (!res.ok || !res.body) {
+        const errData = await res.json().catch(() => ({ error: 'Chat request failed' }));
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId ? { ...m, content: `Error: ${errData.error || 'Failed to connect'}` } : m
+          )
+        );
+        setIsStreaming(false);
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let fullText = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        for (const line of chunk.split('\n\n')) {
+          if (!line.startsWith('data: ')) continue;
+          const event = JSON.parse(line.slice(6));
+          if (event.type === 'text') {
+            fullText += event.text;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, content: fullText } : m))
+            );
+          } else if (event.type === 'tool-call') {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId
+                  ? { ...m, tools: [...(m.tools || []), { toolName: event.toolName, args: event.args }] }
+                  : m
+              )
+            );
+          } else if (event.type === 'tool-result') {
+            setMessages((prev) =>
+              prev.map((m) => {
+                if (m.id !== assistantId) return m;
+                const tools = [...(m.tools || [])];
+                const lastIdx = tools.findLastIndex((t) => t.toolName === event.toolName && !t.result);
+                if (lastIdx >= 0) tools[lastIdx] = { ...tools[lastIdx], result: event.result };
+                return { ...m, tools };
+              })
+            );
+          } else if (event.type === 'error') {
+            fullText += `\n\n⚠️ ${event.error}`;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, content: fullText } : m))
+            );
+          }
+        }
+      }
+
+      speakText(fullText);
+      await fetchUserData(token);
+    } finally {
+      setIsStreaming(false);
+    }
+  };
+
+  const handleProfileUpdate = async (patch: Partial<UserProfile>) => {
+    const res = await fetch('/api/profile', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(patch),
+    });
+    if (res.ok) setProfile(await res.json());
+  };
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/signup';
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: authEmail, password: authPassword }),
+    });
+    const data = await res.json();
+    if (res.ok && data.token) {
+      setToken(data.token);
+      setShowAuthModal(false);
+      setAuthEmail('');
+      setAuthPassword('');
+    } else {
+      alert(data.error || 'Authentication failed');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+      {/* Top Navbar */}
+      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="text-2xl">🍛</span>
+          <div>
+            <h1 className="font-bold text-lg text-orange-400 leading-tight">Twiggy Genie</h1>
+            <p className="text-xs text-slate-400">MCP-Native Food Ordering Agent</p>
+          </div>
+        </div>
+
+        {/* Bonus Controls & Auth */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <button
+            onClick={() => setHinglishMode(!hinglishMode)}
+            className={`px-3 py-1.5 rounded-full font-medium border transition ${
+              hinglishMode
+                ? 'bg-orange-500/20 border-orange-500 text-orange-300'
+                : 'bg-slate-800 border-slate-700 text-slate-300'
+            }`}
+          >
+            🇮🇳 Hinglish: {hinglishMode ? 'ON' : 'OFF'}
+          </button>
+
