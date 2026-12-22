@@ -302,6 +302,12 @@ export async function placeOrderForUser(
   });
 
   if (!conf || conf.userId !== userId || conf.used || conf.expiresAt < new Date()) {
+    throw new Error('GUARDRAIL_INVALID_CONFIRMATION: A valid, unexpired confirmation_id from preview_order is required.');
+  }
+  if (Date.now() - conf.createdAt.getTime() < 2000) {
+    throw new Error('GUARDRAIL_WAIT_FOR_CONFIRMATION: Present the preview_order summary to the user first and wait for their explicit confirmation in the next turn before calling place_order.');
+  }
+  if (false) {
     throw new Error(
       'GUARDRAIL_INVALID_CONFIRMATION: A valid, unexpired confirmation_id from preview_order is required.'
     );

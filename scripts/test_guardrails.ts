@@ -42,6 +42,7 @@ async function runTests() {
       const qty = Math.ceil(2200 / safeVegDish.price);
       await addToCartSafe(testUser.id, safeVegDish.id, qty);
       const preview = await previewOrderForUser(testUser.id);
+      await prisma.orderConfirmation.update({ where: { id: preview.confirmation_id }, data: { createdAt: new Date(Date.now() - 3000) } });
       assert.equal(preview.requires_high_value_approval, true);
       await assert.rejects(() => placeOrderForUser(testUser.id, preview.confirmation_id, false), /GUARDRAIL_HIGH_VALUE/);
       const order = await placeOrderForUser(testUser.id, preview.confirmation_id, true);
