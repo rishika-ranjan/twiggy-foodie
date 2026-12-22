@@ -286,3 +286,109 @@ export async function previewOrderForUser(userId: string) {
     total_amount: cart.total_amount,
     requires_high_value_approval: cart.total_amount > 2000,
     message:
+      cart.total_amount > 2000
+        ? `Order total is ₹${cart.total_amount} (above ₹2,000). Ask the user for explicit second confirmation before placing.`
+        : 'Present this preview to the user and wait for explicit confirmation before calling place_order.',
+  };
+}
+
+export async function placeOrderForUser(
+  userId: string,
+  confirmationId: string,
+  confirmHighValue = false
+) {
+  const conf = await prisma.orderConfirmation.findUnique({
+    where: { id: confirmationId },
+  });
+
+  if (!conf || conf.userId !== userId || conf.used || conf.expiresAt < new Date()) {
+    throw new Error(
+      'GUARDRAIL_INVALID_CONFIRMATION: A valid, unexpired confirmation_id from preview_order is required.'
+    );
+  }
+
+  if (conf.totalAmount > 2000 && !confirmHighValue) {
+    throw new Error(
+      `GUARDRAIL_HIGH_VALUE: Order total ₹${conf.totalAmount} exceeds ₹2,000. You must ask the user to confirm again and pass confirm_high_value: true.`
+    );
+  }
+
+  const parsed = JSON.parse(conf.itemsJson);
+  const restaurant = await prisma.restaurant.findUnique({ where: { id: parsed.restaurantId } });
+  if (!restaurant || !restaurant.isOpen) {
+    throw new Error('GUARDRAIL_CLOSED_RESTAURANT: Restaurant is closed.');
+  }
+
+  return prisma.$transaction(async (tx) => {
+    await tx.orderConfirmation.update({
+      where: { id: confirmationId },
+      data: { used: true },
+    });
+    await tx.cartItem.deleteMany({ where: { userId } });
+    const order = await tx.order.create({
+      data: {
+        userId,
+        restaurantId: parsed.restaurantId,
+        restaurantName: parsed.restaurantName,
+        status: 'PLACED',
+        totalAmount: conf.totalAmount,
+        itemsJson: JSON.stringify(parsed.items),
+      },
+    });
+    return {
+      order_id: order.id,
+      status: order.status,
+      restaurant: order.restaurantName,
+      total_amount: order.totalAmount,
+      items: parsed.items,
+    };
+  });
+}
+
+export async function trackOrderForUser(userId: string, orderId: string) {
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order || order.userId !== userId) {
+    throw new Error('NOT_FOUND: Order not found for this user.');
+  }
+
+  if (order.status !== 'DELIVERED' && order.status !== 'CANCELLED') {
+    const elapsedSec = (Date.now() - order.createdAt.getTime()) / 1000;
+    let nextStatus = 'PLACED';
+    if (elapsedSec >= 90) nextStatus = 'DELIVERED';
+    else if (elapsedSec >= 60) nextStatus = 'OUT_FOR_DELIVERY';
+    else if (elapsedSec >= 30) nextStatus = 'PREPARING';
+    else if (elapsedSec >= 15) nextStatus = 'ACCEPTED';
+
+    if (nextStatus !== order.status) {
+      await prisma.order.update({ where: { id: order.id }, data: { status: nextStatus } });
+      order.status = nextStatus;
+    }
+  }
+
+  return {
+    order_id: order.id,
+    restaurant: order.restaurantName,
+    status: order.status,
+    total_amount: order.totalAmount,
+    items: JSON.parse(order.itemsJson),
+    created_at: order.createdAt.toISOString(),
+  };
+}
+
+export async function cancelOrderForUser(userId: string, orderId: string) {
+  const current = await trackOrderForUser(userId, orderId);
+  if (!['PLACED', 'ACCEPTED'].includes(current.status)) {
+    throw new Error(`CANNOT_CANCEL: Order is already ${current.status} and cannot be cancelled.`);
+  }
+
+  await prisma.order.update({
+    where: { id: orderId },
+    data: { status: 'CANCELLED' },
+  });
+
+  return {
+    order_id: orderId,
+    status: 'CANCELLED',
+    message: 'Order cancelled successfully.',
+  };
+}
