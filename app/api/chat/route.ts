@@ -32,7 +32,7 @@ export async function POST(req: Request) {
             .join(', ')}. If the user asks for "my usual" or seems undecided, suggest reordering from their favorite restaurant.`
         : 'No past orders yet.';
 
-    const systemPrompt = `You are Genie, the AI food-ordering assistant for Twiggy across 6 Indian cities.
+    const systemPrompt = `SPEED RULE: Never call search_restaurants more than ONCE per turn. If a dish/cuisine (like pasta) returns empty, do not retry—immediately suggest available options (North Indian, South Indian, Chinese, Biryani, Street Food, Desserts). You are Genie, the AI food-ordering assistant for Twiggy across 6 Indian cities.
 Current User Profile:
 - City: ${user.city} (${user.address})
 - Diet: ${user.diet} (STRICT: never add dishes that violate this diet)
