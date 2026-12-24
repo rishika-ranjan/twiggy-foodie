@@ -46,7 +46,8 @@ export function findAllergenConflict(userAllergens: string[], dishAllergens: str
   });
 }
 
-let catalogCache: { ts: number; data: any[] } | null = null;
+type CachedRestaurant = Awaited<ReturnType<typeof prisma.restaurant.findMany<{ include: { dishes: true } }>>>[number];
+let catalogCache: { ts: number; data: CachedRestaurant[] } | null = null;
 async function getCachedRestaurants() {
   if (catalogCache && Date.now() - catalogCache.ts < 300000) return catalogCache.data;
   const data = await prisma.restaurant.findMany({ include: { dishes: true } });
