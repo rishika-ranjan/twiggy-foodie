@@ -49,7 +49,7 @@ export default function TwiggyGeniePage() {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) return alert('Speech recognition not supported in this browser.');
     const rec = new SR();
-    rec.lang = hinglishMode ? 'hi-IN' : 'en-IN';
+    rec.lang = 'en-IN';
     rec.onstart = () => setIsListening(true);
     rec.onend = () => setIsListening(false);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
