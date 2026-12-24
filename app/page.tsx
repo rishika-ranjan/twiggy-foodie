@@ -18,6 +18,7 @@ export default function TwiggyGeniePage() {
   const [cart, setCart] = useState<CartData | null>(null);
   const [orders, setOrders] = useState<OrderData[]>([]);
   const [hinglishMode, setHinglishMode] = useState(false);
+  const [showTraces, setShowTraces] = useState(false);
   const [voiceOutput, setVoiceOutput] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
