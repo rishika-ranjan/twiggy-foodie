@@ -17,7 +17,7 @@ import {
 export async function POST(req: Request) {
   try {
     const user = await requireUser(req);
-    const { messages, hinglishMode = false } = await req.json();
+  const langInstruction = hinglish ? 'LANGUAGE RULE: Always reply in conversational Hinglish (Hindi + English in Latin script), even if the user writes in English.' : 'LANGUAGE RULE: If the user writes their latest message in English, reply strictly in clear English (ignore any earlier Hinglish turns). Only reply in Hinglish if the user writes their latest message in Hindi or Hinglish.';
 
     // G2: Preference memory from past orders
     const activeConf = await prisma.orderConfirmation.findFirst({ where: { userId: user.id, used: false, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
