@@ -138,7 +138,7 @@ export default function TwiggyGeniePage() {
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.map((m) => (
               <div key={m.id} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-                {m.tools && m.tools.length > 0 && (
+                {showTraces && m.tools && m.tools.length > 0 && (
                   <div className="mb-2 w-full max-w-xl space-y-1">
                     {m.tools.map((t, i) => (
                       <details key={i} className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs">
