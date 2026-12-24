@@ -46,6 +46,14 @@ export function findAllergenConflict(userAllergens: string[], dishAllergens: str
   });
 }
 
+let catalogCache: { ts: number; data: any[] } | null = null;
+async function getCachedRestaurants() {
+  if (catalogCache && Date.now() - catalogCache.ts < 300000) return catalogCache.data;
+  const data = await prisma.restaurant.findMany({ include: { dishes: true } });
+  catalogCache = { ts: Date.now(), data };
+  return data;
+}
+
 export async function searchRestaurantsForUser(
   userId: string,
   filters: {
@@ -63,14 +71,8 @@ export async function searchRestaurantsForUser(
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   const targetCity = filters.city || user.city;
 
-  const restaurants = await prisma.restaurant.findMany({
-    where: {
-      city: { equals: targetCity, mode: 'insensitive' },
-      ...(filters.cuisine ? { cuisine: { contains: filters.cuisine, mode: 'insensitive' } } : {}),
-      ...(filters.min_rating ? { rating: { gte: filters.min_rating } } : {}),
-    },
-    include: { dishes: true },
-  });
+  const allRestaurants = await getCachedRestaurants();
+  const restaurants = allRestaurants.filter((r) => r.city.toLowerCase() === targetCity.toLowerCase() && (!filters.cuisine || r.cuisine.toLowerCase().includes(filters.cuisine.toLowerCase())) && (!filters.min_rating || r.rating >= filters.min_rating));
 
   const results = [];
   for (const r of restaurants) {

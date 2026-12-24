@@ -20,8 +20,7 @@ export async function POST(req: Request) {
     const { messages, hinglishMode = false } = await req.json();
 
     // G2: Preference memory from past orders
-    const activeConf = await prisma.orderConfirmation.findFirst({ where: { userId: user.id, used: false, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
-  const pastOrders = await prisma.order.findMany({
+    const [activeConf, pastOrders] = await Promise.all([prisma.orderConfirmation.findFirst({ where: { userId: user.id, used: false, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } }), prisma.order.findMany({
       where: { userId: user.id, status: { not: 'CANCELLED' } },
       orderBy: { createdAt: 'desc' },
       take: 3,
