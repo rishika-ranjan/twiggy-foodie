@@ -24,7 +24,7 @@ export async function POST(req: Request) {
       where: { userId: user.id, status: { not: 'CANCELLED' } },
       orderBy: { createdAt: 'desc' },
       take: 3,
-    });
+    })]);
     const memorySummary =
       pastOrders.length > 0
         ? `Past orders: ${pastOrders
