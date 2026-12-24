@@ -127,7 +127,7 @@ export async function searchRestaurantsForUser(
     }
   }
 
-  if (results.length === 0 && filters.query) {
+  if (results.length === 0 && filters.query && filters.query.trim().split(/\s+/).length >= 2) {
     try {
       const { embedding } = await embed({
         model: google.textEmbeddingModel('gemini-embedding-001'),
