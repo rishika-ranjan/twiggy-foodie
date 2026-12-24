@@ -2,6 +2,11 @@
 
 Twiggy Genie is a full-stack conversational food-ordering application powered by a **Remote Streamable HTTP MCP Server (`/mcp`)**, **Next.js 16**, **PostgreSQL (Neon + Prisma 6)**, and **Gemini 3.5 Flash Lite**.
 
+## 🌐 Live Production Deployment
+- **Live Web App:** https://twiggy-foodie.vercel.app/
+- **Remote MCP Endpoint:** https://twiggy-foodie.vercel.app/mcp
+- **Eval Token Endpoint:** POST https://twiggy-foodie.vercel.app/api/eval/token
+
 ## ✨ Key Features
 - **Remote MCP Server (`/mcp`)**: Exposes 8 typed commerce tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) with per-user Bearer token authentication.
 - **Deterministic Code-Level Guardrails**:

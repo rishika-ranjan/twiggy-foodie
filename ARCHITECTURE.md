@@ -42,3 +42,6 @@ Twiggy Genie is an MCP-native conversational food-ordering web application built
 
 
 
+
+## 4. Hybrid Semantic RAG (Neon pgvector + gemini-embedding-001)
+- Two-Stage Retrieval: searchRestaurantsForUser executes fast deterministic SQL filters first; when keyword matching returns 0 results for vibe-based requests, it embeds the query into a 768-dimensional vector, queries Neon pgvector via cosine similarity, and pipes candidates through the exact same diet, allergen, price, and ETA guardrails.

@@ -1,3 +1,5 @@
+import { embed } from 'ai';
+import { google } from '@ai-sdk/google';
 import { prisma } from './prisma';
 import { sanitizeCatalogText } from './sanitize';
 import crypto from 'crypto';
@@ -122,6 +124,52 @@ export async function searchRestaurantsForUser(
           rating: d.rating,
         })),
       });
+    }
+  }
+
+  if (results.length === 0 && filters.query) {
+    try {
+      const { embedding } = await embed({
+        model: google.textEmbeddingModel('gemini-embedding-001'),
+        value: filters.query,
+        providerOptions: { google: { outputDimensionality: 768 } },
+      });
+      const vecLiteral = `[${embedding.join(',')}]`;
+      const semanticRows = await prisma.$queryRawUnsafe<{ id: string }[]>(
+        `SELECT d.id FROM "Dish" d JOIN "Restaurant" r ON d."restaurantId" = r.id WHERE LOWER(r.city) = LOWER($1) AND d.embedding IS NOT NULL ORDER BY d.embedding <=> $2::vector LIMIT 40`,
+        targetCity,
+        vecLiteral
+      );
+      const rankMap = new Map(semanticRows.map((row, idx) => [row.id, idx]));
+      for (const r of restaurants) {
+        const semDishes = r.dishes
+          .filter((d) => rankMap.has(d.id))
+          .filter((d) => {
+            if (!isDishAllowedForDiet(user.diet, d.vegType, d.jainFriendly)) return false;
+            if (findAllergenConflict(user.allergens, d.allergens).length > 0) return false;
+            if (filters.veg_only && d.vegType !== 'veg') return false;
+            if (filters.jain_only && !d.jainFriendly) return false;
+            if (filters.max_price && d.price > filters.max_price) return false;
+            if (filters.spice_level && d.spiceLevel < filters.spice_level) return false;
+            const eta = estimateDeliveryMinutes(d.prepMinutes, user.lat, user.lng, r.lat, r.lng);
+            if (filters.max_eta_mins && eta > filters.max_eta_mins) return false;
+            return true;
+          })
+          .sort((a, b) => (rankMap.get(a.id) ?? 99) - (rankMap.get(b.id) ?? 99));
+        if (semDishes.length > 0) {
+          const sampleEta = estimateDeliveryMinutes(Math.min(...semDishes.map((d) => d.prepMinutes)), user.lat, user.lng, r.lat, r.lng);
+          results.push({
+            id: r.id, name: r.name, city: r.city, cuisine: r.cuisine, rating: r.rating, is_open: r.isOpen, open_hours: r.openHours,
+            estimated_eta_mins: sampleEta, description: sanitizeCatalogText(r.description), retrieval_mode: 'pgvector_semantic_rag',
+            matching_dishes: semDishes.slice(0, 5).map((d) => ({
+              id: d.id, name: d.name, veg_type: d.vegType, jain_friendly: d.jainFriendly, spice_level: d.spiceLevel,
+              allergens: d.allergens, price: d.price, eta_mins: estimateDeliveryMinutes(d.prepMinutes, user.lat, user.lng, r.lat, r.lng), rating: d.rating,
+            })),
+          });
+        }
+      }
+    } catch {
+      // Graceful fallback if embedding quota is temporarily exceeded
     }
   }
 

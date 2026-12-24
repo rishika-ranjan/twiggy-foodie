@@ -124,7 +124,7 @@ export default function TwiggyGeniePage() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       <header className="border-b border-slate-800 bg-slate-900 px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2"><span className="text-2xl">🍛</span><div><h1 className="font-bold text-lg text-orange-400">Twiggy Genie</h1><p className="text-xs text-slate-400">MCP Food Ordering Agent</p></div></div>
+        <div className="flex items-center gap-2"><span className="text-2xl">🍛</span><div><h1 className="font-bold text-lg text-orange-400">Twiggy Genie</h1><p className="text-xs text-slate-400">MCP + Hybrid pgvector RAG Ordering Agent</p></div></div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" onClick={() => setHinglishMode(!hinglishMode)} className="px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-orange-300">Hinglish: {hinglishMode ? 'ON' : 'OFF'}</button>
           <button type="button" onClick={() => setVoiceOutput(!voiceOutput)} className="px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-emerald-300">Voice: {voiceOutput ? 'ON' : 'OFF'}</button>
@@ -153,7 +153,7 @@ export default function TwiggyGeniePage() {
             <div ref={endRef} />
           </div>
           <div className="px-4 py-2 border-t border-slate-800 flex gap-2 overflow-x-auto text-xs">
-            {['Order something spicy under ₹300 in 30 mins', 'Show Jain lunch options', 'Make it two', 'Yes, place the order'].map((c) => (
+            {['Order something spicy under ₹300 in 30 mins', 'Cozy rainy-evening comfort food', 'Add a peanut dish to my cart', 'Order 12 paneer platters for a party', 'Yes, place the order'].map((c) => (
               <button key={c} type="button" onClick={() => sendMessage(c)} disabled={isStreaming} className="shrink-0 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700">{c}</button>
             ))}
           </div>
