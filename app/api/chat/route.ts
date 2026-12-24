@@ -120,7 +120,7 @@ CORE RULES (MUST FOLLOW EVERY TURN):
     };
 
     const result = streamText({
-      model: google('gemini-3.5-flash-lite'),
+      model: google('gemini-3.5-flash-lite'), maxRetries: 1,
       system: systemPrompt,
       messages,
       tools,
