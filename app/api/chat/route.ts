@@ -138,7 +138,7 @@ CORE RULES (MUST FOLLOW EVERY TURN):
       async start(controller) {
         try {
           for await (const part of result.fullStream) {
-            if (part.type === 'error') { const errMsg = part.error instanceof Error ? part.error.message : String(part.error); controller.enqueue(encoder.encode('data: ' + JSON.stringify({ type: 'text', text: '⚠️ API Error: ' + errMsg }) + '\n\n')); } else if (part.type === 'text-delta') {
+            if (part.type === 'error') { const errMsg = part.error instanceof Error ? part.error.message : String(part.error); controller.enqueue(encoder.encode('data: ' + JSON.stringify({ type: 'text', text: '⚠️ API Error: ' + errMsg }) + '\n\n')); } else if (part.type === 'error') { const errMsg = part.error instanceof Error ? part.error.message : String(part.error); controller.enqueue(encoder.encode('data: ' + JSON.stringify({ type: 'text', text: '⚠️ API Error: ' + errMsg }) + '\n\n')); } else if (part.type === 'text-delta') {
               controller.enqueue(
                 encoder.encode(`data: ${JSON.stringify({ type: 'text', text: part.text })}\n\n`)
               );
