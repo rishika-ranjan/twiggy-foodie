@@ -126,7 +126,7 @@ export default function TwiggyGeniePage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       <header className="border-b border-slate-800 bg-[#1D3C28] text-white px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2"><span className="text-2xl">🍛</span><div><h1 className="font-bold text-lg text-white">Twiggy Genie</h1><p className="text-xs text-slate-900 font-semibold">Fresh Food Ordering Assistant</p></div></div>
+        <div className="flex items-center gap-2"><span className="text-2xl">🍛</span><div><h1 className="font-bold text-lg text-white">Twiggy Genie</h1><p className="text-xs text-slate-900 font-semibold">Fresh Food Ordering Assistant</p></div><div className="hidden md:flex items-center justify-center px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-sm font-bold tracking-wide shadow-sm">Welcome, <b className="mx-1 text-[#D9F99D]">{profile.email.split("@")[0]}</b> ({profile.city} · {profile.diet.toUpperCase()})</div></div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" onClick={() => setHinglishMode(!hinglishMode)} className="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-orange-300">Hinglish: {hinglishMode ? 'ON' : 'OFF'}</button>
           <button type="button" onClick={() => setVoiceOutput(!voiceOutput)} className="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-emerald-300">Voice: {voiceOutput ? 'ON' : 'OFF'}</button>
@@ -134,7 +134,7 @@ export default function TwiggyGeniePage() {
           <button type="button" onClick={() => setShowAuth(true)} className="px-3 py-1.5 rounded-full bg-orange-500 text-white font-semibold">{profile ? profile.email.split('@')[0] : 'Sign In'}</button>
         </div>
       </header>
-      {profile && <div className="bg-[#E5F2C9] border-b border-[#87AE38]/40 px-6 py-2.5 text-xs text-slate-800 flex justify-between items-center"><span className="font-semibold text-[#1D3C28]">Welcome, <b>{profile.email.split("@")[0]}</b> ({profile.city} · {profile.diet.toUpperCase()})</span><button type="button" onClick={()=>{localStorage.removeItem("twiggy_token");setIsLoggedIn(false);setToken("");}} className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-orange-300">Sign Out</button></div>}
+      {profile && <div className="bg-[#E5F2C9] border-b border-[#87AE38]/40 px-6 py-2.5 text-xs text-slate-800 flex justify-between items-center"><div /><button type="button" onClick={()=>{localStorage.removeItem("twiggy_token");setIsLoggedIn(false);setToken("");}} className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-orange-300">Sign Out</button></div>}
       <main className="flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4 p-4">
         <section className="lg:col-span-2 flex flex-col bg-white border border-slate-200 shadow-sm rounded-2xl overflow-hidden h-[calc(100vh-6rem)]">
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
