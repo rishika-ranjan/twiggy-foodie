@@ -15,7 +15,7 @@ export async function POST(req: Request) {
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
-      return NextResponse.json({ error: 'Email already registered.' }, { status: 409 });
+      return NextResponse.json({ error: 'Account already exists — please click Sign In.' }, { status: 409 });
     }
 
     const coords = CITY_COORDS[city] || CITY_COORDS.Bengaluru;
