@@ -130,7 +130,7 @@ CORE RULES (MUST FOLLOW EVERY TURN):
       system: systemPrompt,
       messages,
       tools,
-      stopWhen: stepCountIs(4),
+      stopWhen: stepCountIs(5),
     });
 
     const encoder = new TextEncoder();
