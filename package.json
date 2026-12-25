@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.147",
+    "@ai-sdk/groq": "^4.0.102",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@prisma/client": "^6.19.3",
     "ai": "^7.1.16",

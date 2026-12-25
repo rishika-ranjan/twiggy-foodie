@@ -1,3 +1,4 @@
+import { groq } from '@ai-sdk/groq';
 import { google } from '@ai-sdk/google';
 import { streamText, tool, stepCountIs } from 'ai';
 import { z } from 'zod';
@@ -126,7 +127,7 @@ CORE RULES (MUST FOLLOW EVERY TURN):
     };
 
     const result = streamText({
-      model: google('gemini-3.5-flash-lite'), maxRetries: 1,
+      model: process.env.GROQ_API_KEY ? groq('llama-3.3-70b-versatile') : google('gemini-3.5-flash-lite'), maxRetries: 1,
       system: systemPrompt,
       messages,
       tools,
