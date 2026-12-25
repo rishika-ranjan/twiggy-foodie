@@ -28,3 +28,9 @@ body {
 /* High-contrast dark bold text fix */
 main, main p, main span, main div, main h2, main h3, main select, main option, main input, main button { color: #0f172a !important; font-weight: 600 !important; }
 main button.bg-red-600, main button.bg-orange-500, main button.bg-emerald-600, main button[type="submit"] { color: #ffffff !important; }
+
+/* Fix remaining white text on white/light backgrounds */
+body div, body p, body span, body select, body option, body input, body button { color: #0f172a !important; font-weight: 700 !important; }
+header, header div, header span, header button { color: #ffffff !important; }
+header select, header option { color: #0f172a !important; background-color: #ffffff !important; }
+button[type="submit"] { background-color: #1D3C28 !important; color: #ffffff !important; }
