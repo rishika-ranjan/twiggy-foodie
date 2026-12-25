@@ -130,7 +130,7 @@ export default function TwiggyGeniePage() {
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" onClick={() => setHinglishMode(!hinglishMode)} className="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-orange-300">Hinglish: {hinglishMode ? 'ON' : 'OFF'}</button>
           <button type="button" onClick={() => setVoiceOutput(!voiceOutput)} className="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-emerald-300">Voice: {voiceOutput ? 'ON' : 'OFF'}</button>
-          <button type="button" onClick={() => { navigator.clipboard.writeText(token); setCopied(true); setTimeout(() => setCopied(false), 2000); }} className="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white">{copied ? 'Copied!' : 'Copy MCP Token'}</button>
+          
           <button type="button" onClick={() => setShowAuth(true)} className="px-3 py-1.5 rounded-full bg-orange-500 text-white font-semibold">{profile ? profile.email.split('@')[0] : 'Sign In'}</button>
         </div>
       </header>
