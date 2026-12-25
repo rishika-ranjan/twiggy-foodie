@@ -10,7 +10,7 @@ interface UserProfile { email: string; apiToken: string; city: string; diet: str
 const STEPS = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
 
 export default function TwiggyGeniePage() {
-  const [token, setToken] = useState(""); const [isLoggedIn, setIsLoggedIn] = useState(false); const [loginCity, setLoginCity] = useState("Bengaluru"); const [loginDiet, setLoginDiet] = useState("veg"); const [loginAllergens, setLoginAllergens] = useState<string[]>([]); const [signupUsername, setSignupUsername] = useState(""); const [signupUsername, setSignupUsername] = useState("");
+  const [token, setToken] = useState(""); const [isLoggedIn, setIsLoggedIn] = useState(false); const [loginCity, setLoginCity] = useState("Bengaluru"); const [loginDiet, setLoginDiet] = useState("veg"); const [loginAllergens, setLoginAllergens] = useState<string[]>([]); const [signupUsername, setSignupUsername] = useState("");
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([{ id: 'welcome', role: 'assistant', content: 'Hi! I am Genie, your Twiggy AI food assistant. Ask me to order food, edit your cart, or track orders!' }]);
   const [input, setInput] = useState('');
