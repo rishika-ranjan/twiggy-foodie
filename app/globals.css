@@ -24,3 +24,7 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* High-contrast dark bold text fix */
+main, main p, main span, main div, main h2, main h3, main select, main option, main input, main button { color: #0f172a !important; font-weight: 600 !important; }
+main button.bg-red-600, main button.bg-orange-500, main button.bg-emerald-600, main button[type="submit"] { color: #ffffff !important; }
