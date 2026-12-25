@@ -135,6 +135,7 @@ export default function TwiggyGeniePage() {
           <button type="button" onClick={() => setShowAuth(true)} className="px-3 py-1.5 rounded-full bg-orange-500 text-white font-semibold">{profile ? profile.email.split('@')[0] : 'Sign In'}</button>
         </div>
       </header>
+      {profile && <div className="bg-amber-500/15 border-b border-orange-500/30 px-6 py-2 text-xs text-amber-200 flex justify-between items-center"><span><b>Step 1 - Set Your Allergen Blockers:</b> Welcome <b>{profile.email.split("@")[0]}</b> ({profile.city} - {profile.diet.toUpperCase()})! Click any of the 7 allergen pills in <b>GUARDRAIL PROFILE</b> on the right before ordering.</span><button type="button" onClick={()=>{localStorage.removeItem("twiggy_token");setIsLoggedIn(false);setToken("");}} className="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-orange-300">Sign Out</button></div>}
       <main className="flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4 p-4">
         <section className="lg:col-span-2 flex flex-col bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden h-[calc(100vh-6rem)]">
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
