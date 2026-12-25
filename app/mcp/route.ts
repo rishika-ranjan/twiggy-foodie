@@ -1,6 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { getUserFromRequest } from '@/lib/auth';
-import { createTwiggyMcpServer } from '@/lib/mcp-server';
+import { getUserFromRequest } from '@/lib/server/auth';
+import { createTwiggyMcpServer } from '@/lib/server/mcp-server';
 
 async function handleMcpRequest(req: Request) {
   const user = await getUserFromRequest(req);

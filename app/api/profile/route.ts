@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { CITY_COORDS, requireUser } from '@/lib/auth';
+import { prisma } from '@/lib/server/prisma';
+import { CITY_COORDS, requireUser } from '@/lib/server/auth';
 
 export async function GET(req: Request) {
   try {

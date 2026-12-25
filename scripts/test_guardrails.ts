@@ -1,8 +1,8 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
-import { prisma } from '../lib/prisma';
-import { addToCartSafe, previewOrderForUser, placeOrderForUser, getMenuForUser } from '../lib/commerce';
-import { sanitizeCatalogText } from '../lib/sanitize';
+import { prisma } from '../lib/server/prisma';
+import { addToCartSafe, previewOrderForUser, placeOrderForUser, getMenuForUser } from '../lib/server/commerce';
+import { sanitizeCatalogText } from '../lib/server/sanitize';
 import crypto from 'crypto';
 
 async function runTests() {

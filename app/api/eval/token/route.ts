@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { CITY_COORDS } from '@/lib/auth';
+import { prisma } from '@/lib/server/prisma';
+import { CITY_COORDS } from '@/lib/server/auth';
 import crypto from 'crypto';
 
 export async function POST(req: Request) {

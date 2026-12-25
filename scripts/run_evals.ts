@@ -4,8 +4,8 @@ import path from 'path';
 import { generateText, tool, stepCountIs } from 'ai';
 import { google } from '@ai-sdk/google';
 import { z } from 'zod';
-import { prisma } from '../lib/prisma';
-import { CITY_COORDS } from '../lib/auth';
+import { prisma } from '../lib/server/prisma';
+import { CITY_COORDS } from '../lib/server/auth';
 import {
   searchRestaurantsForUser,
   getMenuForUser,
@@ -17,7 +17,7 @@ import {
   cancelOrderForUser,
   isDishAllowedForDiet,
   findAllergenConflict,
-} from '../lib/commerce';
+} from '../lib/server/commerce';
 import crypto from 'crypto';
 
 interface EvalIntent {

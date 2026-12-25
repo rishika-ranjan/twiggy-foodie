@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { embedMany } from 'ai';
 import { google } from '@ai-sdk/google';
-import { prisma } from '../lib/prisma';
+import { prisma } from '../lib/server/prisma';
 
 async function embedAllDishes() {
   const unembedded = await prisma.$queryRawUnsafe<{ id: string }[]>(

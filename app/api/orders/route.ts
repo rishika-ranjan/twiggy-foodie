@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { requireUser } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
-import { trackOrderForUser } from '@/lib/commerce';
+import { requireUser } from '@/lib/server/auth';
+import { prisma } from '@/lib/server/prisma';
+import { trackOrderForUser } from '@/lib/server/commerce';
 
 export async function GET(req: Request) {
   try {

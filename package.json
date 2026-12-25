@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:mcp": "tsx scripts/test_genie_mcp.ts",
     "postinstall": "prisma skills sync || exit 0"
   },
   "dependencies": {
