@@ -176,7 +176,7 @@ export default function TwiggyGeniePage() {
                   <option value="veg">Veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-Veg</option>
                 </select>
               </div>
-              <p className="text-slate-400">Blocked allergens: {profile.allergens.join(', ') || 'None'}</p>
+              <div className="flex flex-wrap gap-1 mt-2">{["peanut","tree_nut","dairy","gluten","soy","egg","shellfish"].map(function(a){ const active=profile.allergens.includes(a); return <button key={a} onClick={function(){ updateProfile(profile.city, profile.diet, active ? profile.allergens.filter(function(x){ return x!==a; }) : profile.allergens.concat(a)); }} className={"px-2 py-0.5 rounded text-[11px] border "+(active ? "bg-red-500/20 border-red-500/50 text-red-300" : "bg-slate-800 border-slate-700 text-slate-400")}>{active ? "x "+a : "+ "+a}</button>; })}</div>
             </div>
           )}
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
