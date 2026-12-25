@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const lastUserObj = [...(messages ? messages : [])].reverse().find(function(m){ return m.role === "user"; });
   const lastUserText = lastUserObj ? String(lastUserObj.content) : "";
   const hinglishSet = new Set(["batao","kuch","kya","hai","hain","ke","liye","kar","kr","do","bhai","dikhao","acha","accha","yaar","mujhe","chahiye","aur","ka","ki","ko","mein","se","nahi","haan","sasta","garam","khana","aap","sakte","ho","hum","tum","mera","meri","tera","abhi","jaldi","karo","de","dena"]);
-  const words = lastUserText.toLowerCase().split(new RegExp("[a-z]+")).filter(Boolean);
+  const words = lastUserText.toLowerCase().match(new RegExp("[a-z]+", "g")) ?? [];
   const isHinglishInput = words.some(function(w){ return hinglishSet.has(w); });
   const replyInHinglish = Boolean(hinglishMode ? true : isHinglishInput);
 
