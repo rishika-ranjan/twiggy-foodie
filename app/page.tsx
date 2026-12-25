@@ -171,10 +171,10 @@ export default function TwiggyGeniePage() {
             <div className="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 space-y-2 text-xs">
               <h2 className="font-bold uppercase text-slate-900 font-semibold">SELECT ALLERGEN FOODS</h2>
               <div className="grid grid-cols-2 gap-2">
-                <select className="text-slate-900 font-bold bg-slate-50 border border-slate-300 rounded-lg px-2 py-1" value={profile.city} onChange={(e) => updateProfile({ city: e.target.value })} className="bg-white/15 border border-white/25 text-white rounded-lg p-1.5">
+                <select className="text-slate-900 font-bold bg-slate-50 border border-slate-300 rounded-lg px-2 py-1" value={profile.city} onChange={(e) => updateProfile({ city: e.target.value })}>
                   {['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'].map((c) => <option className="text-slate-900 bg-white font-semibold" key={c} value={c}>{c}</option>)}
                 </select>
-                <select className="text-slate-900 font-bold bg-slate-50 border border-slate-300 rounded-lg px-2 py-1" value={profile.diet} onChange={(e) => updateProfile({ diet: e.target.value })} className="bg-white/15 border border-white/25 text-white rounded-lg p-1.5">
+                <select className="text-slate-900 font-bold bg-slate-50 border border-slate-300 rounded-lg px-2 py-1" value={profile.diet} onChange={(e) => updateProfile({ diet: e.target.value })}>
                   <option className="text-slate-900 bg-white font-semibold" value="veg">Veg</option><option className="text-slate-900 bg-white font-semibold" value="jain">Jain</option><option className="text-slate-900 bg-white font-semibold" value="eggetarian">Eggetarian</option><option className="text-slate-900 bg-white font-semibold" value="nonveg">Non-Veg</option>
                 </select>
               </div>
