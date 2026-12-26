@@ -229,8 +229,8 @@ export async function getMenuForUser(
   };
 }
 
-export async function addToCartSafe(userId: string, dishId: string, quantity = 1) {
-  if (quantity <= 0) throw new Error('INVALID_QUANTITY: Quantity must be at least 1.');
+export async function addToCartSafe(userId: string, dishId: string, quantity = 1, replace = false) {
+  if (!Number.isInteger(quantity) || quantity <= 0) throw new Error('INVALID_QUANTITY: Quantity must be a positive whole number.');
 
   const [user, dish] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId } }),
@@ -266,7 +266,7 @@ export async function addToCartSafe(userId: string, dishId: string, quantity = 1
 
   await prisma.cartItem.upsert({
     where: { userId_dishId: { userId, dishId } },
-    update: { quantity: { increment: quantity } },
+    update: { quantity: replace ? quantity : { increment: quantity } },
     create: { userId, dishId, quantity },
   });
 

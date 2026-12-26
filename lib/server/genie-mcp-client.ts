@@ -16,6 +16,9 @@ export async function createGenieMcpClient(userId: string) {
   }
 
   return {
+    async listTools() {
+      return client.listTools();
+    },
     async call(name: string, args: Record<string, unknown> = {}) {
       const result = await client.callTool({ name, arguments: args });
       const content: unknown[] = Array.isArray(result.content) ? result.content : [];

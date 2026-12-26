@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:mcp": "tsx scripts/test_genie_mcp.ts",
+    "test:chat": "tsx scripts/test_chat_multiturn.ts",
     "test:email": "tsx scripts/test_email_verification.ts",
     "evals": "tsx scripts/run_evals.ts",
     "postinstall": "prisma generate"

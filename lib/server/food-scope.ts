@@ -2,7 +2,7 @@ const FOOD_TERMS = /\b(food|foods|eat|eating|meal|meals|breakfast|lunch|dinner|s
 
 const UNRELATED_TASKS = /\b(time complexity|space complexity|binary search|order of operations|algorithm|programming|coding|javascript|typescript|python|react|next\.?js|sql|math|mathematics|physics|chemistry|geography|history|politics|election|president|bitcoin|stocks?)\b|\b(?:write|compose|tell|create)\b[^.!?]*\b(?:poem|story|essay|joke|song|lyrics)\b/u;
 
-const FOOD_FOLLOW_UP = /^(?:yes|yeah|yep|no|nope|ok|okay|sure|go ahead|do it|make it (?:two|three|\d+)|(?:add|remove) (?:one|two|\d+|that|it|those)(?: of (?:those|them))?|same as (?:before|last time)|my usual|show (?:more|options)|another option|something else|swap (?:that|it)(?: for .+)?|change (?:that|it)(?: to .+)?|less spicy|more spicy|tell me more|how long (?:will it take|does it take))[.!?\s]*$/u;
+const FOOD_FOLLOW_UP = /^(?:yes|yeah|yep|no|nope|ok|okay|sure|go ahead|do it|make it (?:one|two|three|four|five|\d+)|(?:add|remove) (?:one|two|\d+|that|it|those)(?: of (?:those|them))?|same as (?:before|last time)|my usual|show (?:more|options)|another option|something else|swap (?:that|it)(?: for .+)?|change (?:that|it)(?: to .+)?|less spicy|more spicy|tell me more|how long (?:will it take|does it take))[.!?\s]*$/u;
 
 const GREETING = /^(?:hi|hello|hey|namaste|help|नमस्ते|हैलो)[.!?\s]*$/u;
 const CONTEXT_DETAIL = /^(?:(?:what(?:'s| is) the )?(?:price|budget|eta)(?: (?:for|of) (?:that|it|those))?|(?:make it )?cheaper|(?:how many )?(?:portions?|servings?|plates?))[.!?\s]*$/u;

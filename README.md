@@ -8,7 +8,7 @@ Twiggy Genie is a full-stack conversational food-ordering application powered by
 - **Eval Token Endpoint:** POST https://twiggy-foodie.vercel.app/api/eval/token
 
 ## ✨ Key Features
-- **Remote MCP Server (`/mcp`)**: Exposes 8 typed commerce tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) with per-user Bearer token authentication.
+- **Remote MCP Server (`/mcp`)**: Exposes 8 commerce tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) with typed input/output schemas and per-user Bearer token authentication. `add_to_cart` still adds quantities by default; `replace: true` sets the final quantity for edits such as “make it two”.
 - **Deterministic Code-Level Guardrails**:
   - Blocks dishes violating the user's dietary profile (`veg`, `jain`, `eggetarian`, `nonveg`) or restricted allergens.
   - Blocks ordering from closed restaurants.
@@ -69,6 +69,7 @@ Seed the official catalog, start the app with `npm run dev`, then run:
 ```bash
 npx tsx scripts/test_guardrails.ts
 npm run test:mcp
+npm run test:chat
 npm run test:email
 npm run evals
 ```
