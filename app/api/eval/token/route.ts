@@ -13,6 +13,7 @@ export async function POST(req: Request) {
     const user = await prisma.user.create({
       data: {
         email: `eval_${crypto.randomUUID()}@twiggy.test`,
+        emailVerifiedAt: new Date(),
         apiToken: token,
         city,
         address: `${city} Central`,

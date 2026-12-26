@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test:mcp": "tsx scripts/test_genie_mcp.ts",
     "test:email": "tsx scripts/test_email_verification.ts",
+    "evals": "tsx scripts/run_evals.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

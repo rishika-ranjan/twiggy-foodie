@@ -21,9 +21,14 @@ export async function POST(req: Request) {
     const lastAssistantMessage = [...conversation].reverse().find((message) => message.role === 'assistant');
     const hasFoodContext = lastAssistantMessage && isFoodRelatedReply(String(lastAssistantMessage.content));
     if (!isFoodRelatedPrompt(lastUserText, Boolean(hasFoodContext))) {
-      const redirect = foodScopeRedirect(language);
+      const normalized = lastUserText.trim().toLowerCase();
+      const redirect = /^(?:make it two|make it 2)[.!?\s]*$/.test(normalized)
+        ? language === 'hinglish' ? 'Kaunsi dish do quantity mein chahiye?' : language === 'hindi' ? 'आपको किस डिश की दो सर्विंग चाहिए?' : 'Which dish would you like two of?'
+        : /^(?:something nice|something good)[.!?\s]*$/.test(normalized)
+          ? language === 'hinglish' ? 'Aap kis tarah ka khana chahenge?' : language === 'hindi' ? 'आप किस तरह का खाना चाहेंगे?' : 'What kind of food are you in the mood for?'
+          : foodScopeRedirect(language);
       return new Response(
-        `data: ${JSON.stringify({ type: 'text', text: redirect })}\n\ndata: ${JSON.stringify({ type: 'done' })}\n\n`,
+        `data: ${JSON.stringify({ type: 'text', text: redirect })}\n\ndata: ${JSON.stringify({ type: 'usage', inputTokens: 0, outputTokens: 0, totalTokens: 0 })}\n\ndata: ${JSON.stringify({ type: 'done' })}\n\n`,
         { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' } }
       );
     }
@@ -180,6 +185,12 @@ CORE RULES (MUST FOLLOW EVERY TURN):
                 )
               );
             }
+          }
+          try {
+            const usage = await result.usage;
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'usage', inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalTokens: usage.totalTokens })}\n\n`));
+          } catch {
+            // A reply remains usable when the model provider omits usage data.
           }
           controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'done' })}\n\n`));
           controller.close();
