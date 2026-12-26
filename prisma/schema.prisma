@@ -10,6 +10,8 @@ datasource db {
 model User {
   id            String              @id @default(uuid())
   email         String              @unique
+  username      String?             @unique
+  emailVerifiedAt DateTime?
   passwordHash  String?
   apiToken      String              @unique
   address       String              @default("City Center")
@@ -23,6 +25,20 @@ model User {
   orders        Order[]
   confirmations OrderConfirmation[]
   createdAt     DateTime            @default(now())
+}
+
+model EmailChallenge {
+  id          String    @id @default(uuid())
+  email       String
+  purpose     String
+  codeHash    String
+  payloadJson String
+  attempts    Int       @default(0)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([email, purpose, createdAt])
 }
 
 model Restaurant {
@@ -52,7 +68,10 @@ model Dish {
   price        Float
   prepMinutes  Int
   rating       Float
+  embedding    Unsupported("vector")?
   cartItems    CartItem[]
+
+  @@index([embedding], map: "dish_embedding_idx")
 }
 
 model CartItem {

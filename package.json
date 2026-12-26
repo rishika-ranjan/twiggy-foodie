@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test:mcp": "tsx scripts/test_genie_mcp.ts",
-    "postinstall": "prisma skills sync || exit 0"
+    "test:email": "tsx scripts/test_email_verification.ts",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.147",
@@ -21,6 +22,7 @@
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
+    "nodemailer": "^11.4.0",
     "prisma": "^6.19.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

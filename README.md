@@ -28,7 +28,10 @@ Twiggy Genie is a full-stack conversational food-ordering application powered by
    ```env
    DATABASE_URL="postgresql://..."
    GOOGLE_GENERATIVE_AI_API_KEY="AIzaSy..."
+   SMTP_USER="your_gmail_address@gmail.com"
+   SMTP_PASSWORD="your_16_character_google_app_password"
    ```
+   Use the full Gmail address for `SMTP_USER`. Turn on Google 2-Step Verification, then create a Google App Password for `SMTP_PASSWORD`; a normal Gmail password will not work. The sender is `Twiggy Genie <SMTP_USER>`. Gmail SMTP defaults to `smtp.gmail.com` on port `465`; `SMTP_HOST` and `SMTP_PORT` can override those defaults. With SMTP configured, sign-up and every password sign-in require a six-digit email code sent to the account's email address. Without a sender configured, the existing password flow remains available for local development. If Resend credentials are still configured, SMTP takes priority.
 3. Push database schema & seed 120 restaurants + 3,000 dishes:
    ```bash
    npx prisma db push
@@ -38,13 +41,34 @@ Twiggy Genie is a full-stack conversational food-ordering application powered by
    ```bash
    npm run dev
    ```
-   Open [http://localhost:3000](http://localhost:3000) (demo Bearer token: `twg_demo_token_2026`).
+   Open [http://localhost:3000](http://localhost:3000) and sign in or create an account.
+
+Existing username-only accounts can enter a real email after their password is accepted. The code is sent there, and the verified email is saved to the account.
+
+Verification codes expire after 10 minutes, can be used once, and allow five entry attempts. Resending is limited to once per minute. The email flow can be tested without sending mail using `npm run test:email`.
+
+## Project layout
+
+| Folder | Purpose |
+| --- | --- |
+| `app/page.tsx` | Dashboard page entry point |
+| `components/auth/` | Sign-in and sign-up screen |
+| `components/dashboard/` | Chat, MCP activity, preferences, cart, and orders components |
+| `hooks/` | Frontend state, chat streaming, and voice behavior |
+| `app/api/` | HTTP endpoints for authentication, chat, voice, profile, cart, and orders |
+| `app/mcp/` | Remote MCP endpoint |
+| `lib/server/` | Database, authentication, commerce rules, and MCP server/client |
+| `lib/shared/` | Reply language, food options, and formatting helpers |
+| `prisma/` | Database schema and seed data |
+| `scripts/` | Evaluation and regression checks |
 
 ## 🧪 Tests & Evaluation Results
 Run unit tests and the 30-intent end-to-end evaluation harness:
 ```bash
 npx tsx scripts/test_guardrails.ts
 npx tsx scripts/run_evals.ts
+npm run test:mcp
+npm run test:email
 ```
 
 | Metric | Result |

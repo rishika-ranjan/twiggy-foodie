@@ -8,6 +8,7 @@ export async function GET(req: Request) {
     return NextResponse.json({
       id: user.id,
       email: user.email,
+      username: user.username,
       apiToken: user.apiToken,
       city: user.city,
       address: user.address,
@@ -43,6 +44,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({
       id: updated.id,
       email: updated.email,
+      username: updated.username,
       apiToken: updated.apiToken,
       city: updated.city,
       address: updated.address,

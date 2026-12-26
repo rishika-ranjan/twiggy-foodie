@@ -1,4 +1,5 @@
 import { prisma } from './prisma';
+import { emailVerificationConfigured } from './email-config';
 
 export const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
   Bengaluru: { lat: 12.9716, lng: 77.5946 },
@@ -17,9 +18,11 @@ export async function getUserFromRequest(req: Request) {
   const token = authHeader.slice(7).trim();
   if (!token) return null;
 
-  return prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: { apiToken: token },
   });
+  if (user && emailVerificationConfigured() && !user.emailVerifiedAt) return null;
+  return user;
 }
 
 export async function requireUser(req: Request) {

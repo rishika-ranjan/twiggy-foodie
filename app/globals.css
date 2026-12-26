@@ -186,6 +186,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .auth-fields { display: grid; gap: 17px; }
 .auth-field { display: grid; gap: 8px; min-width: 0; }
 .auth-field label, .auth-allergens strong { color: #2e493a; font-size: 12px; font-weight: 800; }
+.auth-field-help { color: var(--muted); font-size: 11px; line-height: 1.4; }
 .auth-input-wrap { height: 48px; display: flex; align-items: center; gap: 11px; border: 1px solid #dbe5db; border-radius: 10px; background: #fbfcfa; padding: 0 13px; color: #82988a; transition: border-color .15s, box-shadow .15s; }
 .auth-input-wrap:focus-within { border-color: #75a686; box-shadow: 0 0 0 3px #75a6861d; }
 .auth-input-wrap input { width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
@@ -202,6 +203,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .auth-submit { width: 100%; height: 48px; justify-content: space-between; margin-top: 25px; padding: 0 17px; border-radius: 10px; font-size: 13px; }
 .auth-card-footnote { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 17px 0 0; color: #8d9d92; font-size: 10px; text-align: center; }
 .form-error { margin: 16px 0 -7px; border: 1px solid #f3ccc2; border-radius: 8px; background: #fff4f1; padding: 9px 11px; color: #af4936; font-size: 12px; }
+.form-success { margin: 16px 0 -7px; border: 1px solid #cae3d0; border-radius: 8px; background: #eff8ee; padding: 9px 11px; color: var(--green); font-size: 12px; }
+.verification-code-input { width: 100%; height: 56px; border: 1px solid #dbe5db; border-radius: 10px; background: #fbfcfa; color: var(--ink); font-size: 25px; font-weight: 800; letter-spacing: .45em; text-align: center; }
+.verification-code-input:focus { border-color: #75a686; outline: 3px solid #75a6861d; }
+.verification-code-input::placeholder { color: #acb9af; }
+.verification-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 17px; }
+.verification-actions button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; }
 
 @media (max-width: 1000px) {
   .dashboard-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 15px; }

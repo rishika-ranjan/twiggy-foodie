@@ -10,5 +10,5 @@ export interface CartData {
   within_budget: boolean;
 }
 export interface OrderData { order_id: string; restaurant: string; status: string; total_amount: number }
-export interface UserProfile { email: string; apiToken: string; city: string; diet: string; allergens: string[]; defaultBudget: number }
+export interface UserProfile { email: string; username?: string | null; apiToken: string; city: string; diet: string; allergens: string[]; defaultBudget: number }
 export interface ChatEvent { type: string; text?: string; error?: string; toolCallId?: string; toolName?: string; args?: unknown; result?: unknown }
